@@ -1,0 +1,244 @@
+<?php  
+session_start();
+require_once "php/access.php";
+requireAdmin();
+
+# If the admin is logged in
+if (isset($_SESSION['user_id']) &&
+    isset($_SESSION['user_email'])) {
+?>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Category | Admin Panel</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.1/dist/js/bootstrap.bundle.min.js"></script>
+
+    <style>
+        :root {
+            --primary-color: #4361ee;
+            --bg-body: #f8fafc;
+            --text-main: #1e293b;
+        }
+
+        body { 
+            background-color: var(--bg-body); 
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            color: var(--text-main);
+        }
+
+        /* Navbar Style (Sama dengan Index) */
+        .navbar {
+            background: rgba(255, 255, 255, 0.8) !important;
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+
+        /* Hero Header (Tema Gradient) */
+        .hero-section {
+            background: linear-gradient(135deg, #4361ee 0%, #7209b7 100%);
+            padding: 60px 0;
+            border-radius: 0 0 50px 50px;
+            color: white;
+            margin-bottom: -40px;
+        }
+
+        /* Form Card Container */
+        .form-container {
+            max-width: 500px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 10;
+        }
+
+        .form-card {
+            background: #ffffff;
+            border-radius: 28px;
+            border: none;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.07);
+            padding: 3rem !important;
+        }
+
+        .icon-badge {
+            width: 70px;
+            height: 70px;
+            background: white;
+            padding: 5px;
+            border-radius: 20px;
+            margin: -75px auto 20px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .icon-circle {
+            width: 100%;
+            height: 100%;
+            border-radius: 16px;
+            background: #f0fdf4; /* Light green for category/growth */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #16a34a;
+        }
+
+        .form-label {
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: #64748b;
+            margin-bottom: 8px;
+            margin-left: 4px;
+        }
+
+        .form-control {
+            border-radius: 14px;
+            padding: 12px 18px;
+            border: 2px solid #e2e8f0;
+            background-color: #f8fafc;
+            transition: 0.3s ease;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 4px rgba(67, 97, 238, 0.1);
+            background-color: #fff;
+        }
+
+        .btn-add {
+            background: var(--primary-color);
+            border: none;
+            border-radius: 14px;
+            padding: 14px;
+            font-weight: 700;
+            color: white;
+            transition: 0.3s;
+            box-shadow: 0 4px 12px rgba(67, 97, 238, 0.2);
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .btn-add:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(67, 97, 238, 0.3);
+            color: white;
+        }
+
+        .alert {
+            border-radius: 14px;
+            border: none;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-light sticky-top">
+        <div class="container">
+            <a class="navbar-brand fw-bold text-primary fs-4" href="admin.php">Admin<span class="text-dark">Panel</span></a>
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarSupportedContent">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <li class="nav-item"><a class="nav-link fw-bold text-dark" href="index.php">Store</a></li>
+                    <li class="nav-item"><a class="nav-link fw-bold" href="add-book.php">Add Book</a></li>
+                    <li class="nav-item"><a class="nav-link fw-bold active" href="add-category.php">Add Category</a></li>
+                    <li class="nav-item"><a class="nav-link fw-bold" href="add-author.php">Add Author</a></li>
+                </ul>
+
+                <ul class="navbar-nav ms-auto">
+                    <?php if (isset($_SESSION['user_name'])) { ?>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle fw-bold d-flex align-items-center" href="#" id="navbarDropdown" data-bs-toggle="dropdown">
+                                <img src="https://ui-avatars.com/api/?name=<?=urlencode($_SESSION['user_name'])?>&background=4361ee&color=fff" width="32" class="rounded-circle me-2">
+                                <?=htmlspecialchars($_SESSION['user_name'])?>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end border-0 shadow-lg mt-3" style="border-radius: 15px;">
+                                <li><a class="dropdown-item p-3" href="edit-current-user.php">Edit Profile</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item p-3 text-danger" href="logout.php">Logout</a></li>
+                            </ul>
+                        </li>
+                    <?php } ?>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <header class="hero-section text-center">
+        <div class="container">
+            <h1 class="fw-bold mb-2">Category Library</h1>
+            <p class="opacity-75">Organize your collection by creating new genres</p>
+        </div>
+    </header>
+
+    <div class="container pb-5">
+        <div class="form-container">
+            <div class="form-card shadow-sm">
+                <div class="icon-badge">
+                    <div class="icon-circle">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="currentColor" class="bi bi-grid-fill" viewBox="0 0 16 16">
+                            <path d="M1 2.5A1.5 1.5 0 0 1 2.5 1h3A1.5 1.5 0 0 1 7 2.5v3A1.5 1.5 0 0 1 5.5 7h-3A1.5 1.5 0 0 1 1 5.5v-3zm8 0A1.5 1.5 0 0 1 10.5 1h3A1.5 1.5 0 0 1 15 2.5v3A1.5 1.5 0 0 1 13.5 7h-3A1.5 1.5 0 0 1 9 5.5v-3zm-8 8A1.5 1.5 0 0 1 2.5 9h3A1.5 1.5 0 0 1 7 10.5v3A1.5 1.5 0 0 1 5.5 15h-3A1.5 1.5 0 0 1 1 13.5v-3zm8 0A1.5 1.5 0 0 1 10.5 9h3a1.5 1.5 0 0 1 1.5 1.5v3a1.5 1.5 0 0 1-1.5 1.5h-3A1.5 1.5 0 0 1 9 13.5v-3z"/>
+                        </svg>
+                    </div>
+                </div>
+
+                <div class="text-center mb-4">
+                    <h3 class="fw-bold">New Category</h3>
+                    <p class="text-muted small">Give your books a better organization</p>
+                </div>
+
+                <form action="php/add-category.php" method="post">
+                    
+                    <?php if (isset($_GET['error'])) { ?>
+                        <div class="alert alert-danger shadow-sm mb-4" role="alert">
+                            <?=htmlspecialchars($_GET['error']); ?>
+                        </div>
+                    <?php } ?>
+                    
+                    <?php if (isset($_GET['success'])) { ?>
+                        <div class="alert alert-success shadow-sm mb-4" role="alert">
+                            <?=htmlspecialchars($_GET['success']); ?>
+                        </div>
+                    <?php } ?>
+
+                    <div class="mb-4">
+                        <label class="form-label">Category Name</label>
+                        <input type="text" 
+                               class="form-control" 
+                               name="category_name" 
+                               placeholder="e.g. Science Fiction, Biography"
+                               required
+                               autofocus>
+                    </div>
+
+                    <button type="submit" class="btn btn-add">
+                        Create Category
+                    </button>
+                    
+                    <div class="text-center mt-3">
+                        <a href="admin.php" class="btn btn-link text-decoration-none text-muted small">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-left me-1" viewBox="0 0 16 16">
+                                <path fill-rule="evenodd" d="M15 8a.5.5 0 0 0-.5-.5H2.707l3.147-3.146a.5.5 0 1 0-.708-.708l-4 4a.5.5 0 0 0 0 .708l4 4a.5.5 0 0 0 .708-.708L2.707 8.5H14.5A.5.5 0 0 0 15 8z"/>
+                            </svg>
+                            Back to Dashboard
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>
+
+<?php }else{
+    header("Location: login.php");
+    exit;
+} ?>
